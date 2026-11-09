@@ -1,0 +1,13 @@
+{
+  "name": "udare-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env bridge.mjs",
+    "simulate": "node --env-file-if-exists=.env bridge.mjs --simulate"
+  },
+  "dependencies": {
+    "serialport": "^13.0.0"
+  }
+}
