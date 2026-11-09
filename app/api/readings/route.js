@@ -40,12 +40,12 @@ export async function POST(request) {
 
   const events = [];
   if (!prev || Number(prev.age) > OFFLINE_GAP_SECONDS) {
-    events.push(['arduino_online', `Prima citire: ${value}`]);
+    events.push(['arduino_online', `First reading: ${value}`]);
   }
   if (!prev || prev.watering !== watering) {
     events.push(watering
-      ? ['watering_on', `Sol uscat (${value} < ${threshold}), releu pornit`]
-      : ['watering_off', `Sol umed (${value} ≥ ${threshold}), releu oprit`]);
+      ? ['watering_on', `Dry soil (${value} < ${threshold}), relay on`]
+      : ['watering_off', `Wet soil (${value} ≥ ${threshold}), relay off`]);
   }
 
   await db.query(
