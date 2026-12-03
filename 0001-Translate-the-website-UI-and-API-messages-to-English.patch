@@ -1,0 +1,445 @@
+From da4aa1281ade082728ba38563c0d3fc973ba9ae5 Mon Sep 17 00:00:00 2001
+From: razvanp06 <razvanp06@users.noreply.github.com>
+Date: Mon, 9 Nov 2026 21:55:48 +0100
+Subject: [PATCH] Translate the website UI and API messages to English
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017LAdvXG8rFZ9iQsgh24hBv
+---
+ app/api/readings/route.js |   6 +-
+ app/api/settings/route.js |   6 +-
+ app/layout.js             |   6 +-
+ app/page.js               | 162 +++++++++++++++++++-------------------
+ 4 files changed, 90 insertions(+), 90 deletions(-)
+
+diff --git a/app/api/readings/route.js b/app/api/readings/route.js
+index cfca386..87277f2 100644
+--- a/app/api/readings/route.js
++++ b/app/api/readings/route.js
+@@ -40,12 +40,12 @@ export async function POST(request) {
+ 
+   const events = [];
+   if (!prev || Number(prev.age) > OFFLINE_GAP_SECONDS) {
+-    events.push(['arduino_online', `Prima citire: ${value}`]);
++    events.push(['arduino_online', `First reading: ${value}`]);
+   }
+   if (!prev || prev.watering !== watering) {
+     events.push(watering
+-      ? ['watering_on', `Sol uscat (${value} < ${threshold}), releu pornit`]
+-      : ['watering_off', `Sol umed (${value} ≥ ${threshold}), releu oprit`]);
++      ? ['watering_on', `Dry soil (${value} < ${threshold}), relay on`]
++      : ['watering_off', `Wet soil (${value} ≥ ${threshold}), relay off`]);
+   }
+ 
+   await db.query(
+diff --git a/app/api/settings/route.js b/app/api/settings/route.js
+index 03f0f71..a943eaf 100644
+--- a/app/api/settings/route.js
++++ b/app/api/settings/route.js
+@@ -12,7 +12,7 @@ export async function GET() {
+ // The bridge picks up the new value on its next upload and sends it to the Arduino.
+ export async function PUT(request) {
+   if (!isAuthorized(request, 'ADMIN_PASSWORD')) {
+-    return Response.json({ error: 'Parolă greșită' }, { status: 401 });
++    return Response.json({ error: 'Wrong password' }, { status: 401 });
+   }
+ 
+   let body;
+@@ -24,7 +24,7 @@ export async function PUT(request) {
+ 
+   const threshold = Number(body.threshold);
+   if (!Number.isInteger(threshold) || threshold < 1 || threshold > 1023) {
+-    return Response.json({ error: 'Pragul trebuie să fie un număr întreg între 1 și 1023' }, { status: 400 });
++    return Response.json({ error: 'The threshold must be a whole number between 1 and 1023' }, { status: 400 });
+   }
+ 
+   const db = await getDb();
+@@ -33,7 +33,7 @@ export async function PUT(request) {
+   if (old.dry_threshold !== threshold) {
+     await db.query('INSERT INTO events (kind, detail) VALUES ($1, $2)', [
+       'threshold_changed',
+-      `Prag schimbat de pe site: ${old.dry_threshold} → ${threshold}`,
++      `Threshold changed from the site: ${old.dry_threshold} → ${threshold}`,
+     ]);
+   }
+ 
+diff --git a/app/layout.js b/app/layout.js
+index 32b0222..bfca996 100644
+--- a/app/layout.js
++++ b/app/layout.js
+@@ -1,13 +1,13 @@
+ import './globals.css';
+ 
+ export const metadata = {
+-  title: 'Sistem automat de udare',
+-  description: 'Monitorizare în timp real a umidității solului – Arduino Mega 2560',
++  title: 'Automatic Watering System',
++  description: 'Real-time soil moisture monitoring – Arduino Mega 2560',
+ };
+ 
+ export default function RootLayout({ children }) {
+   return (
+-    <html lang="ro">
++    <html lang="en">
+       <body>{children}</body>
+     </html>
+   );
+diff --git a/app/page.js b/app/page.js
+index 1bd4589..7200adf 100644
+--- a/app/page.js
++++ b/app/page.js
+@@ -6,36 +6,36 @@ const POLL_MS = 2000;
+ 
+ const RANGES = [
+   { key: '10m', label: '10 min', span: 600, bucket: 5 },
+-  { key: '1h', label: '1 oră', span: 3600, bucket: 30 },
+-  { key: '24h', label: '24 ore', span: 86400, bucket: 600 },
+-  { key: '7d', label: '7 zile', span: 604800, bucket: 3600 },
++  { key: '1h', label: '1 hour', span: 3600, bucket: 30 },
++  { key: '24h', label: '24 hours', span: 86400, bucket: 600 },
++  { key: '7d', label: '7 days', span: 604800, bucket: 3600 },
+ ];
+ 
+ const EVENT_LABELS = {
+-  watering_on: 'Udare pornită',
+-  watering_off: 'Udare oprită',
+-  threshold_changed: 'Prag modificat',
+-  arduino_online: 'Arduino conectat',
++  watering_on: 'Watering on',
++  watering_off: 'Watering off',
++  threshold_changed: 'Threshold changed',
++  arduino_online: 'Arduino connected',
+ };
+ 
+ const CALIBRATION = [
+-  ['Senzor în aer', '0'],
+-  ['Sol umed', '≈ 125'],
+-  ['Pe jumătate în apă', '240 → 300+'],
++  ['Sensor in air', '0'],
++  ['Wet soil', '≈ 125'],
++  ['Half in water', '240 → 300+'],
+ ];
+ 
+ const WIRING = [
+-  ['Senzor S', 'A0'],
+-  ['Senzor + / −', '5V / GND'],
+-  ['Releu IN (S)', 'Pin digital 7'],
+-  ['Releu VCC / GND', '5V / GND'],
+-  ['Releu COM (borna din mijloc)', 'Șina + (5V)'],
+-  ['Releu NO', 'Rezistor 220Ω → LED → șina −'],
++  ['Sensor S', 'A0'],
++  ['Sensor + / −', '5V / GND'],
++  ['Relay IN (S)', 'Digital pin 7'],
++  ['Relay VCC / GND', '5V / GND'],
++  ['Relay COM (middle terminal)', '+ rail (5V)'],
++  ['Relay NO', '220Ω resistor → LED → − rail'],
+ ];
+ 
+ function fmtTime(iso, withDate = false) {
+   const d = new Date(iso);
+-  return d.toLocaleString('ro-RO', {
++  return d.toLocaleString('en-GB', {
+     hour: '2-digit', minute: '2-digit', second: '2-digit',
+     ...(withDate ? { day: '2-digit', month: '2-digit' } : {}),
+   });
+@@ -43,11 +43,11 @@ function fmtTime(iso, withDate = false) {
+ 
+ function fmtAgo(seconds) {
+   if (seconds == null) return '—';
+-  if (seconds < 5) return 'chiar acum';
+-  if (seconds < 60) return `acum ${Math.round(seconds)} s`;
+-  if (seconds < 3600) return `acum ${Math.round(seconds / 60)} min`;
+-  if (seconds < 86400) return `acum ${Math.round(seconds / 3600)} h`;
+-  return `acum ${Math.round(seconds / 86400)} zile`;
++  if (seconds < 5) return 'just now';
++  if (seconds < 60) return `${Math.round(seconds)} s ago`;
++  if (seconds < 3600) return `${Math.round(seconds / 60)} min ago`;
++  if (seconds < 86400) return `${Math.round(seconds / 3600)} h ago`;
++  return `${Math.round(seconds / 86400)} days ago`;
+ }
+ 
+ function scaleMax(values) {
+@@ -91,41 +91,41 @@ export default function Dashboard() {
+     <main className="wrap">
+       <header className="top">
+         <div>
+-          <h1>Sistem automat de udare</h1>
+-          <p>Arduino Mega 2560 · senzor pe A0 · releu pe pinul 7 · actuator: LED (viitor: pompă)</p>
++          <h1>Automatic Watering System</h1>
++          <p>Arduino Mega 2560 · sensor on A0 · relay on pin 7 · actuator: LED (later: pump)</p>
+         </div>
+-        <span className="badge" title={latest ? `Ultima citire: ${fmtTime(latest.at, true)}` : ''}>
++        <span className="badge" title={latest ? `Last reading: ${fmtTime(latest.at, true)}` : ''}>
+           <span className={`dot ${online ? 'on' : ''}`} />
+-          {online ? 'Arduino conectat' : latest ? `Deconectat · ${fmtAgo(latest.ageSeconds)}` : 'Așteaptă date'}
++          {online ? 'Arduino connected' : latest ? `Disconnected · ${fmtAgo(latest.ageSeconds)}` : 'Waiting for data'}
+         </span>
+       </header>
+ 
+       {error && (
+         <div className="banner">
+-          <strong>Nu pot citi datele de pe server.</strong> Verifică dacă baza de date (Neon) e conectată și
+-          variabila <code>DATABASE_URL</code> e setată.
++          <strong>Can't read data from the server.</strong> Check that the database (Neon) is connected and
++          the <code>DATABASE_URL</code> variable is set.
+           <div className="hint" style={{ marginTop: 6 }}>{error.slice(0, 200)}</div>
+         </div>
+       )}
+ 
+       <section className="hero">
+         <div className={`status ${state}`}>
+-          <div className="label">Starea solului</div>
++          <div className="label">Soil status</div>
+           <div className="verdict">
+-            {state === 'dry' && 'Solul e uscat — trebuie udat'}
+-            {state === 'wet' && 'Solul e umed — nu trebuie udat'}
+-            {state === 'unknown' && 'Nicio citire încă'}
++            {state === 'dry' && 'The soil is dry — needs watering'}
++            {state === 'wet' && 'The soil is moist — no watering needed'}
++            {state === 'unknown' && 'No readings yet'}
+           </div>
+           <div className="sub">
+             {latest
+               ? latest.watering
+-                ? `Valoarea ${latest.value} e sub pragul de ${latest.threshold}, deci releul e pornit și LED-ul e aprins.`
+-                : `Valoarea ${latest.value} nu e sub pragul de ${latest.threshold}, deci releul e oprit și LED-ul e stins.`
+-              : 'Pornește bridge-ul pe calculatorul la care e conectat Arduino-ul.'}
+-            {latest && !online && ' (ultima stare cunoscută)'}
++                ? `The value ${latest.value} is below the threshold of ${latest.threshold}, so the relay is on and the LED is lit.`
++                : `The value ${latest.value} is not below the threshold of ${latest.threshold}, so the relay is off and the LED is off.`
++              : 'Start the bridge on the computer the Arduino is plugged into.'}
++            {latest && !online && ' (last known state)'}
+           </div>
+           <div style={{ marginTop: 'auto', paddingTop: 22 }}>
+-            <div className="gauge" aria-label="Valoare senzor față de prag">
++            <div className="gauge" aria-label="Sensor value vs threshold">
+               <div
+                 className="fill"
+                 style={{
+@@ -134,21 +134,21 @@ export default function Dashboard() {
+                 }}
+               />
+               <div className="marker" style={{ left: `${(threshold / max) * 100}%` }}>
+-                <span>prag {threshold}</span>
++                <span>threshold {threshold}</span>
+               </div>
+             </div>
+-            <div className="gauge-legend"><span>0 · uscat</span><span>{max} · ud</span></div>
++            <div className="gauge-legend"><span>0 · dry</span><span>{max} · wet</span></div>
+           </div>
+         </div>
+ 
+         <div className="card">
+-          <h2>Valoare senzor</h2>
++          <h2>Sensor value</h2>
+           <div className="big-value">
+             {latest ? latest.value : '—'}
+             <small>/ 1023</small>
+           </div>
+           <p className="hint" style={{ marginTop: 10 }}>
+-            La acest senzor, valoare mai mare înseamnă mai ud. Sub {threshold} solul e considerat uscat.
++            For this sensor, a higher value means wetter. Below {threshold} the soil is considered dry.
+           </p>
+           <table style={{ marginTop: 10 }}>
+             <tbody>
+@@ -162,38 +162,38 @@ export default function Dashboard() {
+ 
+       <section className="tiles">
+         <div className="card tile">
+-          <div className="k">Prag uscat</div>
++          <div className="k">Dry threshold</div>
+           <div className="v">{threshold}</div>
+           <div className="n">
+-            {!latest ? 'salvat în baza de date'
+-              : data.thresholdSynced ? 'Arduino folosește acest prag'
+-              : online ? `Arduino are încă ${latest.threshold}, se trimite…`
+-              : `Arduino avea ${latest.threshold}`}
++            {!latest ? 'saved in the database'
++              : data.thresholdSynced ? 'Arduino is using this threshold'
++              : online ? `Arduino still has ${latest.threshold}, sending…`
++              : `Arduino had ${latest.threshold}`}
+           </div>
+         </div>
+         <div className="card tile">
+-          <div className="k">Releu / LED</div>
++          <div className="k">Relay / LED</div>
+           <div className={`v ${latest?.watering ? 'on-text' : 'off-text'}`}>
+-            {latest ? (latest.watering ? 'PORNIT' : 'OPRIT') : '—'}
++            {latest ? (latest.watering ? 'ON' : 'OFF') : '—'}
+           </div>
+-          <div className="n">{latest?.watering ? 'udare în curs' : 'în repaus'}</div>
++          <div className="n">{latest?.watering ? 'watering' : 'idle'}</div>
+         </div>
+         <div className="card tile">
+-          <div className="k">Ultima citire</div>
++          <div className="k">Last reading</div>
+           <div className="v">{latest ? fmtTime(latest.at) : '—'}</div>
+-          <div className="n">{latest ? fmtAgo(latest.ageSeconds) : 'nicio citire'}</div>
++          <div className="n">{latest ? fmtAgo(latest.ageSeconds) : 'no readings'}</div>
+         </div>
+         <div className="card tile">
+-          <div className="k">Citiri salvate</div>
+-          <div className="v">{data?.stats24h?.total_readings?.toLocaleString('ro-RO') ?? '—'}</div>
+-          <div className="n">în baza de date (ultimele 30 zile)</div>
++          <div className="k">Saved readings</div>
++          <div className="v">{data?.stats24h?.total_readings?.toLocaleString('en-GB') ?? '—'}</div>
++          <div className="n">in the database (last 30 days)</div>
+         </div>
+       </section>
+ 
+       <section className="grid-2">
+         <div className="card chart">
+           <div className="card-head">
+-            <h2>Istoric umiditate</h2>
++            <h2>Moisture history</h2>
+             <div className="tabs" role="tablist">
+               {RANGES.map((r) => (
+                 <button
+@@ -216,25 +216,25 @@ export default function Dashboard() {
+             max={max}
+           />
+           <div className="legend">
+-            <span><i style={{ background: 'var(--water)' }} />valoare senzor</span>
+-            <span><i style={{ background: 'var(--dry)' }} />prag de uscat</span>
+-            <span><i style={{ background: 'var(--dry)', opacity: 0.3, height: 10 }} />releu pornit (udare)</span>
++            <span><i style={{ background: 'var(--water)' }} />sensor value</span>
++            <span><i style={{ background: 'var(--dry)' }} />dry threshold</span>
++            <span><i style={{ background: 'var(--dry)', opacity: 0.3, height: 10 }} />relay on (watering)</span>
+           </div>
+         </div>
+ 
+         <div className="card">
+-          <h2>Statistici · ultimele 24 h</h2>
++          <h2>Statistics · last 24 h</h2>
+           <Stats s={data?.stats24h} />
+         </div>
+       </section>
+ 
+       <section className="grid-2">
+         <div className="card">
+-          <h2>Jurnal evenimente</h2>
++          <h2>Event log</h2>
+           <div className="scroll">
+             {data?.events?.length ? (
+               <table>
+-                <thead><tr><th>Ora</th><th>Eveniment</th><th>Detalii</th></tr></thead>
++                <thead><tr><th>Time</th><th>Event</th><th>Details</th></tr></thead>
+                 <tbody>
+                   {data.events.map((e, i) => (
+                     <tr key={i}>
+@@ -246,7 +246,7 @@ export default function Dashboard() {
+                 </tbody>
+               </table>
+             ) : (
+-              <div className="empty">Niciun eveniment încă.</div>
++              <div className="empty">No events yet.</div>
+             )}
+           </div>
+         </div>
+@@ -254,7 +254,7 @@ export default function Dashboard() {
+         <div style={{ display: 'grid', gap: 16, alignContent: 'start' }}>
+           <ThresholdForm current={threshold} onSaved={load} />
+           <div className="card">
+-            <h2>Legături</h2>
++            <h2>Wiring</h2>
+             <table>
+               <tbody>
+                 {WIRING.map(([k, v]) => (
+@@ -267,8 +267,8 @@ export default function Dashboard() {
+       </section>
+ 
+       <footer>
+-        Datele vin de la Arduino prin USB → bridge pe calculator → API → baza de date Postgres. Pagina se
+-        actualizează la fiecare {POLL_MS / 1000} secunde.
++        Data flows from the Arduino over USB → bridge on the computer → API → Postgres database. The page
++        refreshes every {POLL_MS / 1000} seconds.
+       </footer>
+     </main>
+   );
+@@ -276,12 +276,12 @@ export default function Dashboard() {
+ 
+ function Stats({ s }) {
+   const items = [
+-    ['Medie', s?.avg],
+-    ['Minim', s?.min],
+-    ['Maxim', s?.max],
+-    ['Citiri', s?.count?.toLocaleString('ro-RO')],
+-    ['Timp cu sol uscat', s?.dry_percent != null ? `${s.dry_percent}%` : null],
+-    ['Udări pornite', s?.watering_starts],
++    ['Average', s?.avg],
++    ['Minimum', s?.min],
++    ['Maximum', s?.max],
++    ['Readings', s?.count?.toLocaleString('en-GB')],
++    ['Time with dry soil', s?.dry_percent != null ? `${s.dry_percent}%` : null],
++    ['Watering starts', s?.watering_starts],
+   ];
+   return (
+     <div className="stats">
+@@ -317,7 +317,7 @@ function Chart({ history, range, serverTime, threshold, max }) {
+   const longRange = range.span > 86400 / 2;
+ 
+   return (
+-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Grafic valori senzor">
++    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Sensor values chart">
+       {yTicks.map((v) => (
+         <g key={v}>
+           <line className="gridline" x1={L} x2={W - R} y1={y(v)} y2={y(v)} />
+@@ -326,7 +326,7 @@ function Chart({ history, range, serverTime, threshold, max }) {
+       ))}
+       {xTicks.map((t, i) => (
+         <text key={i} className="axis" x={x(t)} y={H - 6} textAnchor={i === 0 ? 'start' : i === 4 ? 'end' : 'middle'}>
+-          {new Date(t).toLocaleString('ro-RO', longRange
++          {new Date(t).toLocaleString('en-GB', longRange
+             ? { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }
+             : { hour: '2-digit', minute: '2-digit' })}
+         </text>
+@@ -338,7 +338,7 @@ function Chart({ history, range, serverTime, threshold, max }) {
+       {d && <path className="line" d={d} />}
+       {pts.length === 0 && (
+         <text className="axis" x={L + iw / 2} y={T + ih / 2} textAnchor="middle" style={{ fontSize: 14 }}>
+-          Nicio citire în acest interval
++          No readings in this range
+         </text>
+       )}
+     </svg>
+@@ -366,9 +366,9 @@ function ThresholdForm({ current, onSaved }) {
+         body: JSON.stringify({ threshold: Number(value) }),
+       });
+       const body = await res.json().catch(() => ({}));
+-      if (!res.ok) throw new Error(body.error || 'Eroare');
++      if (!res.ok) throw new Error(body.error || 'Error');
+       try { localStorage.setItem('udare-admin', password); } catch {}
+-      setMsg({ ok: true, text: `Salvat. Pragul nou (${body.threshold}) ajunge la Arduino în câteva secunde.` });
++      setMsg({ ok: true, text: `Saved. The new threshold (${body.threshold}) will reach the Arduino in a few seconds.` });
+       setValue('');
+       onSaved();
+     } catch (err) {
+@@ -380,20 +380,20 @@ function ThresholdForm({ current, onSaved }) {
+ 
+   return (
+     <div className="card">
+-      <h2>Schimbă pragul</h2>
++      <h2>Change threshold</h2>
+       <form className="thr" onSubmit={submit}>
+         <label>
+-          Prag nou (acum {current})
++          New threshold (now {current})
+           <input type="number" min="1" max="1023" required value={value}
+                  onChange={(e) => setValue(e.target.value)} placeholder={String(current)} />
+         </label>
+         <label>
+-          Parolă admin
++          Admin password
+           <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+         </label>
+-        <button disabled={busy}>{busy ? 'Se salvează…' : 'Salvează pragul'}</button>
++        <button disabled={busy}>{busy ? 'Saving…' : 'Save threshold'}</button>
+         {msg && <div className={`msg ${msg.ok ? 'ok' : 'err'}`}>{msg.text}</div>}
+-        <p className="hint">Pragul se salvează în baza de date, iar bridge-ul îl trimite prin USB la Arduino.</p>
++        <p className="hint">The threshold is saved in the database, and the bridge sends it to the Arduino over USB.</p>
+       </form>
+     </div>
+   );
+-- 
+2.43.0
+

@@ -7,7 +7,7 @@ const nextConfig = {
     return [
       {
         source: '/presentation',
-        destination: '/Arduino%20Water%20System%20v2.pdf',
+        destination: '/Arduino%20Water%20System.pdf',
       },
     ];
   },
