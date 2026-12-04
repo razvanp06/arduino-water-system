@@ -89,6 +89,11 @@ export default function Dashboard() {
 
   return (
     <main className="wrap">
+      <div className="notice">
+        Edit the link and go to <a href="/presentation">/presentation</a> for the PDF presentation, or{' '}
+        <a href="/code">/code</a> to check out the code uploaded to the MEGA Board
+      </div>
+
       <header className="top">
         <div>
           <h1>Automatic Watering System</h1>

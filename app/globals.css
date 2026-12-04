@@ -160,6 +160,12 @@ td.time { color: var(--muted); white-space: nowrap; font-variant-numeric: tabula
 .scroll { max-height: 340px; overflow-y: auto; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; background: var(--surface-2); padding: 1px 5px; border-radius: 5px; }
 
+.notice {
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 16px; margin-bottom: 18px;
+  font-size: 14px; text-align: center;
+}
+.notice a { color: var(--accent); font-weight: 600; font-family: ui-monospace, monospace; }
+
 .banner {
   background: var(--dry-soft); color: var(--text); border: 1px solid color-mix(in srgb, var(--dry) 35%, transparent);
   border-radius: var(--radius); padding: 14px 18px; margin-bottom: 16px; font-size: 14px;
